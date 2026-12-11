@@ -3,6 +3,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/ui/data-table';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { STATUS_BADGE_VARIANT, STATUS_MAP } from '@/lib/constants';
 import { MEMBERSHIP_TYPE_LABEL } from '@/lib/membership-eligibility';
 import { hasCreatePermission, hasEditPermission } from '@/lib/utils';
@@ -98,22 +99,34 @@ const MembershipTable = () => {
   const { data, isPending } = useQuery(adminMembershipsQueryOptions);
 
   return (
-    <DataTable
-      loading={isPending}
-      data={data || []}
-      columns={columns}
-      enableRowSelection={false}
-      addButton={
-        hasCreatePermission(me?.role) ? (
-          <Link href="/admin/kelola-membership/tambah" prefetch>
-            <Button>
-              <IconPlus />
-              Tambah
-            </Button>
-          </Link>
-        ) : undefined
-      }
-    />
+    <Tabs defaultValue="active">
+      <TabsList>
+        <TabsTrigger value="active">Aktif</TabsTrigger>
+        <TabsTrigger value="inactive">Tidak Aktif</TabsTrigger>
+      </TabsList>
+      {(['active', 'inactive'] as const).map((status) => (
+        <TabsContent key={status} value={status}>
+          <DataTable
+            loading={isPending}
+            data={(data || []).filter(
+              (membership) => membership.isActive === (status === 'active')
+            )}
+            columns={columns}
+            enableRowSelection={false}
+            addButton={
+              hasCreatePermission(me?.role) ? (
+                <Link href="/admin/kelola-membership/tambah" prefetch>
+                  <Button>
+                    <IconPlus />
+                    Tambah
+                  </Button>
+                </Link>
+              ) : undefined
+            }
+          />
+        </TabsContent>
+      ))}
+    </Tabs>
   );
 };
 export default MembershipTable;

@@ -76,6 +76,22 @@ async function menu() {
 afterEach(cleanup);
 beforeEach(() => vi.clearAllMocks());
 describe('membership responsive actions and cards', () => {
+  it('separates canceled transactions from other transactions', () => {
+    show('ADMIN', [
+      membership(0),
+      {
+        ...membership(1),
+        invoice: { ...membership(1).invoice, status: 'CANCELLED' }
+      } as MembershipUser
+    ]);
+    expect(card().getByText('Kevin Keegan')).toBeInTheDocument();
+    expect(screen.queryByRole('article', { name: 'Membership Member 1' })).not.toBeInTheDocument();
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Dibatalkan' }), { button: 0 });
+    expect(card('Member 1').getByText('Member 1')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('article', { name: 'Membership Kevin Keegan' })
+    ).not.toBeInTheDocument();
+  });
   it('shows compact Detail and menu controls, with the same status and balance on mobile cards', () => {
     show();
     expect(card().getAllByRole('button')).toHaveLength(2);

@@ -5,6 +5,7 @@ import { getMembershipTransactionStatus } from '@/lib/membership-transaction-sta
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/ui/data-table';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Select,
   SelectContent,
@@ -67,6 +68,7 @@ const getMembershipRefund = (transaction: MembershipUser) =>
 
 const MembershipTransactionTable = () => {
   const [source, setSource] = useState<string>('');
+  const [statusTab, setStatusTab] = useState('ongoing');
   const [selection, setSelection] = useState<{ id: string; action: MembershipAction } | null>(null);
   const { data: me } = useQuery(adminProfileQueryOptions);
   const { data: transactions = [], isLoading } = useQuery(
@@ -283,62 +285,75 @@ const MembershipTransactionTable = () => {
 
   return (
     <div className="max-w-full min-w-0 space-y-4">
-      <DataTable
-        columns={columns}
-        data={transactions}
-        loading={isLoading}
-        enableRowSelection={false}
-        getSearchText={(transaction) =>
-          [
-            transaction.user?.name,
-            transaction.user?.phone,
-            transaction.membership?.name,
-            transaction.invoice?.number
-          ]
-            .filter(Boolean)
-            .join(' ')
-        }
-        getRowId={(transaction) => transaction.id}
-        renderMobileRow={(transaction) => (
-          <MembershipTransactionCard
-            transaction={transaction}
-            role={me?.role}
-            onAction={onAction}
+      <Tabs value={statusTab} onValueChange={setStatusTab}>
+        <TabsList>
+          <TabsTrigger value="ongoing">Pemesanan</TabsTrigger>
+          <TabsTrigger value="canceled">Dibatalkan</TabsTrigger>
+        </TabsList>
+        <TabsContent value={statusTab}>
+          <DataTable
+            key={statusTab}
+            columns={columns}
+            data={transactions.filter(
+              (transaction) =>
+                (getMembershipTransactionStatus(transaction).label === 'Canceled') ===
+                (statusTab === 'canceled')
+            )}
+            loading={isLoading}
+            enableRowSelection={false}
+            getSearchText={(transaction) =>
+              [
+                transaction.user?.name,
+                transaction.user?.phone,
+                transaction.membership?.name,
+                transaction.invoice?.number
+              ]
+                .filter(Boolean)
+                .join(' ')
+            }
+            getRowId={(transaction) => transaction.id}
+            renderMobileRow={(transaction) => (
+              <MembershipTransactionCard
+                transaction={transaction}
+                role={me?.role}
+                onAction={onAction}
+              />
+            )}
+            rightActions={
+              <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-end gap-2 md:flex md:items-center">
+                <div className="min-w-0 space-y-1.5 md:flex md:items-center md:gap-2 md:space-y-0">
+                  <label
+                    htmlFor="source-filter"
+                    className="text-muted-foreground block text-xs font-medium md:text-sm"
+                  >
+                    Sumber:
+                  </label>
+                  <Select value={source || 'all'} onValueChange={setSource}>
+                    <SelectTrigger id="source-filter" className="h-10 w-full md:w-36">
+                      <SelectValue placeholder="Semua" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Semua</SelectItem>
+                      <SelectItem value="cashier">Cashier</SelectItem>
+                      <SelectItem value="online">Online</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => exportExcel(source && source !== 'all' ? { source } : {})}
+                  className="h-10 shrink-0"
+                  disabled={exporting}
+                >
+                  <IconFileExcel />
+                  {exporting ? 'Mengekspor…' : 'Ekspor Excel'}
+                </Button>
+              </div>
+            }
           />
-        )}
-        rightActions={
-          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-end gap-2 md:flex md:items-center">
-            <div className="min-w-0 space-y-1.5 md:flex md:items-center md:gap-2 md:space-y-0">
-              <label
-                htmlFor="source-filter"
-                className="text-muted-foreground block text-xs font-medium md:text-sm"
-              >
-                Sumber:
-              </label>
-              <Select value={source || 'all'} onValueChange={setSource}>
-                <SelectTrigger id="source-filter" className="h-10 w-full md:w-36">
-                  <SelectValue placeholder="Semua" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Semua</SelectItem>
-                  <SelectItem value="cashier">Cashier</SelectItem>
-                  <SelectItem value="online">Online</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => exportExcel(source && source !== 'all' ? { source } : {})}
-              className="h-10 shrink-0"
-              disabled={exporting}
-            >
-              <IconFileExcel />
-              {exporting ? 'Mengekspor…' : 'Ekspor Excel'}
-            </Button>
-          </div>
-        }
-      />
+        </TabsContent>
+      </Tabs>
       <ManagedDialog
         id="membership-transaction-detail"
         open={selection?.action === 'detail' && !!selected}
