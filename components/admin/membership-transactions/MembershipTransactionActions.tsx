@@ -108,7 +108,7 @@ export function MembershipTransactionActions({
         <Eye className="size-4" />
         Detail
       </Button>
-      {hasActions && (
+      {role !== ROLE.FINANCE && hasActions && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button

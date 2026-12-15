@@ -17,7 +17,7 @@ export default function DashboardPage() {
   const router = useRouter();
   const { data: me } = useQuery(adminProfileQueryOptions);
   const userRole = me?.role?.toUpperCase?.();
-  const canViewDashboard = userRole === ROLE.ADMIN;
+  const canViewDashboard = userRole === ROLE.ADMIN || userRole === ROLE.FINANCE;
   const {
     data: stats,
     isLoading,
@@ -42,7 +42,7 @@ export default function DashboardPage() {
       router.replace('/admin/booking-lapangan');
     } else if (userRole === ROLE.BALLBOY) {
       router.replace('/admin/kelola-karyawan');
-    } else if (userRole !== ROLE.ADMIN) {
+    } else if (userRole !== ROLE.ADMIN && userRole !== ROLE.FINANCE) {
       // Any other role that's not ADMIN should be redirected
       router.replace('/admin/booking-lapangan');
     }

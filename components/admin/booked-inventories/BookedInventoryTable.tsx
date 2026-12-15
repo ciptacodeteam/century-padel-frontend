@@ -1,5 +1,8 @@
 'use client';
 
+import { adminProfileQueryOptions } from '@/queries/admin/auth';
+import { ROLE } from '@/lib/constants';
+
 import { cancelBookedInventoryApi } from '@/api/admin/bookedInventory';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -37,6 +40,7 @@ import { useMemo, useState } from 'react';
 const currency = (n: number) => `Rp ${new Intl.NumberFormat('id-ID').format(n)}`;
 
 const BookedInventoryTable = () => {
+  const { data: me } = useQuery(adminProfileQueryOptions);
   const [source, setSource] = useState<string>('');
   const queryClient = useQueryClient();
 
@@ -206,20 +210,20 @@ const BookedInventoryTable = () => {
                   <InventoryDetail id={item.id} />
                 </DialogContent>
               </ManagedDialog>
-              <Button
+              {me?.role !== ROLE.FINANCE && <Button
                 size="icon"
                 variant="destructive"
                 onClick={() => cancelBookedInventory(item.id)}
                 title="Batalkan Inventori"
               >
                 <IconX />
-              </Button>
+              </Button>}
             </div>
           );
         }
       })
     ],
-    [colHelper, cancelBookedInventory]
+    [colHelper, cancelBookedInventory, me?.role]
   );
 
   const { data, isPending } = useQuery(

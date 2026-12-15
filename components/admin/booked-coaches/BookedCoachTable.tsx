@@ -1,5 +1,8 @@
 'use client';
 
+import { adminProfileQueryOptions } from '@/queries/admin/auth';
+import { ROLE } from '@/lib/constants';
+
 import { cancelBookedCoachApi } from '@/api/admin/bookedCoach';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -35,6 +38,7 @@ import dayjs from 'dayjs';
 import { useMemo, useState } from 'react';
 
 const BookedCoachTable = () => {
+  const { data: me } = useQuery(adminProfileQueryOptions);
   const [source, setSource] = useState<string>('');
   const { confirmAndMutate: cancelBookedCoach } = useConfirmMutation(
     {
@@ -235,20 +239,20 @@ const BookedCoachTable = () => {
                   <CoachDetail id={item.id} />
                 </DialogContent>
               </ManagedDialog>
-              <Button
+              {me?.role !== ROLE.FINANCE && <Button
                 size="icon"
                 variant="destructive"
                 onClick={() => cancelBookedCoach(item.id)}
                 title="Batalkan Coach"
               >
                 <IconX />
-              </Button>
+              </Button>}
             </div>
           );
         }
       })
     ],
-    [colHelper, cancelBookedCoach]
+    [colHelper, cancelBookedCoach, me?.role]
   );
 
   const { data, isPending } = useQuery(

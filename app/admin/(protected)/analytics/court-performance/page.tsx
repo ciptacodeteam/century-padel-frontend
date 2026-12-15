@@ -78,7 +78,7 @@ function bookedLabel(date: string) {
 
 export default function CourtPerformancePage() {
   const { hasAccess, isLoading: accessLoading } = useRoleAccess({
-    allowedRoles: [ROLE.ADMIN],
+    allowedRoles: [ROLE.ADMIN, ROLE.FINANCE],
     redirectTo: '/admin/analytics/business-insights'
   });
   const [month, setMonth] = useState(() => currentMonth());

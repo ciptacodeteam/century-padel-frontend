@@ -233,6 +233,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname();
   const isDashboardActive = pathname === '/admin/dashboard' || pathname === '/admin/dashboard/';
   const { data: me, isLoading } = useQuery(adminProfileQueryOptions);
+  const isFinance = me?.role?.toUpperCase?.() === ROLE.FINANCE;
   const isCoach = me?.role?.toUpperCase?.() === ROLE.COACH;
   const isCashier = me?.role?.toUpperCase?.() === ROLE.CASHIER;
   const isAdminCoaching = me?.role?.toUpperCase?.() === ROLE.ADMIN_COACHING;
@@ -243,6 +244,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     // If still loading user data, return empty array to avoid menu flash
     if (isLoading || !me) {
       return [];
+    }
+
+    if (isFinance) {
+      return [
+        data.navMain[0], data.navMain[1], data.navMain[3],
+        { title: 'Kelola Transaksi', url: '/admin/kelola-transaksi', icon: IconShoppingCart, items: [] }
+      ];
     }
 
     if (isCoach) {
@@ -338,7 +346,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     }
 
     return data.navMain;
-  }, [isCoach, isCashier, isAdminCoaching, isManager, isLoading, me]);
+  }, [isFinance, isCoach, isCashier, isAdminCoaching, isManager, isLoading, me]);
 
   // Get appropriate dashboard link based on role
   const dashboardLink = React.useMemo(() => {
@@ -352,11 +360,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   // Get appropriate subtitle based on role
   const subtitle = React.useMemo(() => {
     if (isLoading || !me) return 'Dashboard Admin';
+    if (isFinance) return 'Finance Panel';
     if (isAdmin) return 'Dashboard Admin';
     if (isAdminCoaching) return 'Admin Coaching';
     if (isManager) return 'Manager Panel';
     return 'Admin Panel';
-  }, [isAdmin, isAdminCoaching, isManager, isLoading, me]);
+  }, [isFinance, isAdmin, isAdminCoaching, isManager, isLoading, me]);
 
   return (
     <Sidebar variant="inset" {...props}>

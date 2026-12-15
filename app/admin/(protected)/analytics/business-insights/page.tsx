@@ -20,7 +20,7 @@ export default function BusinessInsightsPage() {
     isLoading: isAccessLoading,
     userRole
   } = useRoleAccess({
-    allowedRoles: [ROLE.ADMIN, ROLE.ADMIN_VIEWER]
+    allowedRoles: [ROLE.ADMIN, ROLE.ADMIN_VIEWER, ROLE.FINANCE]
   });
   const [date, setDate] = useState<DateRange | undefined>({
     from: subDays(new Date(), 30),

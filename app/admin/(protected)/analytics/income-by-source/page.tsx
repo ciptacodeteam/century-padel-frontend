@@ -15,7 +15,7 @@ import { ROLE } from '@/lib/constants';
 
 export default function IncomeBySourcePage() {
   const { hasAccess, isLoading: isAccessLoading } = useRoleAccess({
-    allowedRoles: [ROLE.ADMIN],
+    allowedRoles: [ROLE.ADMIN, ROLE.FINANCE],
     redirectTo: '/admin/analytics/business-insights'
   });
   const [date, setDate] = useState<DateRange | undefined>({

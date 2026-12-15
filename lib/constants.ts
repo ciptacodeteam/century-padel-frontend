@@ -30,6 +30,7 @@ export const STATUS_BADGE_VARIANT: Record<number, BadgeVariant['variant']> = {
 
 export const ROLE = {
   ADMIN: 'ADMIN',
+  FINANCE: 'FINANCE',
   ADMIN_COACHING: 'ADMIN_COACHING',
   ADMIN_VIEWER: 'ADMIN_VIEWER',
   USER: 'USER',
@@ -68,6 +69,7 @@ export const GENDER_BADGE_VARIANT: Record<Gender, BadgeVariant['variant']> = {
 
 export const ROLE_MAP: Record<Role, string> = {
   [ROLE.ADMIN]: 'Super Admin',
+  [ROLE.FINANCE]: 'Finance',
   [ROLE.ADMIN_COACHING]: 'Admin Coaching',
   [ROLE.ADMIN_VIEWER]: 'Manager',
   [ROLE.USER]: 'User',
@@ -78,6 +80,7 @@ export const ROLE_MAP: Record<Role, string> = {
 
 export const ROLE_OPTIONS: Array<{ label: string; value: Role }> = [
   { label: 'Super Admin', value: ROLE.ADMIN },
+  { label: 'Finance', value: ROLE.FINANCE },
   { label: 'Admin Coaching', value: ROLE.ADMIN_COACHING },
   { label: 'Manager', value: ROLE.ADMIN_VIEWER },
   { label: 'User', value: ROLE.USER },
@@ -88,6 +91,7 @@ export const ROLE_OPTIONS: Array<{ label: string; value: Role }> = [
 
 export const ROLE_BADGE_VARIANT: Record<Role, BadgeVariant['variant']> = {
   [ROLE.ADMIN]: 'lightSuccess',
+  [ROLE.FINANCE]: 'lightInfo',
   [ROLE.ADMIN_COACHING]: 'lightWarning',
   [ROLE.ADMIN_VIEWER]: 'lightNeutral',
   [ROLE.USER]: 'lightNeutral',

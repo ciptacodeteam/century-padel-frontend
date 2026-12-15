@@ -153,6 +153,7 @@ export function isAdminToken(token: string | null): boolean {
     // Check if token has admin role
     return (
       decoded?.role === ROLE.ADMIN ||
+      decoded?.role === ROLE.FINANCE ||
       decoded?.role === ROLE.ADMIN_VIEWER ||
       decoded?.role === ROLE.COACH ||
       decoded?.role === ROLE.BALLBOY ||
@@ -172,19 +173,19 @@ export function hasCreatePermission(userRole: string | null | undefined): boolea
   if (!userRole) return false;
   const role = String(userRole).toUpperCase();
   // Coach, ballboy, and cashier cannot create
-  return role !== ROLE.COACH && role !== ROLE.BALLBOY && role !== ROLE.CASHIER;
+  return role !== ROLE.FINANCE && role !== ROLE.COACH && role !== ROLE.BALLBOY && role !== ROLE.CASHIER;
 }
 
 export function hasEditPermission(userRole: string | null | undefined): boolean {
   if (!userRole) return false;
-  return true;
+  return String(userRole).toUpperCase() !== ROLE.FINANCE;
 }
 
 export function hasDeletePermission(userRole: string | null | undefined): boolean {
   if (!userRole) return false;
   const role = String(userRole).toUpperCase();
   // Coach, ballboy, and cashier cannot delete
-  return role !== ROLE.COACH && role !== ROLE.BALLBOY && role !== ROLE.CASHIER;
+  return role !== ROLE.FINANCE && role !== ROLE.COACH && role !== ROLE.BALLBOY && role !== ROLE.CASHIER;
 }
 
 export function hasViewPermission(userRole: string | null | undefined): boolean {

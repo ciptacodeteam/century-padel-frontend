@@ -645,7 +645,7 @@ const BookingTable = () => {
                       </div>
 
                       {/* Status Actions */}
-                      <div className="space-y-3">
+                      {me?.role !== ROLE.FINANCE && <div className="space-y-3">
                         <p className="text-sm font-medium">Tindakan yang Tersedia</p>
                         <div className="flex flex-col gap-2">
                           {status === BookingStatus.HOLD && (
@@ -677,7 +677,7 @@ const BookingTable = () => {
                             </div>
                           </Button>
                         </div>
-                      </div>
+                      </div>}
                     </div>
                   </DialogContent>
                 </ManagedDialog>
@@ -783,14 +783,14 @@ const BookingTable = () => {
             </Button>
           </div>
         }
-        addButton={
+        addButton={me?.role === ROLE.FINANCE ? null : (
           <Link href="/admin/booking-lapangan" prefetch>
             <Button>
               <IconPlus />
               Tambah
             </Button>
           </Link>
-        }
+        )}
       />
     </div>
   );
