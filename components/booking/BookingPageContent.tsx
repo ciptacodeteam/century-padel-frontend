@@ -459,6 +459,8 @@ export default function BookingPageContent({ embedded = false }: BookingPageCont
                         >
                           {isOnHold ? (
                             <span className="text-xs font-medium">On Hold</span>
+                          ) : hasSlot && !isAvailable && !isMyBooking ? (
+                            <span className="text-xs">Unavailable</span>
                           ) : hasSlot ? (
                             <>
                               {discountPrice > 0 && discountPrice < normalPrice ? (
