@@ -236,12 +236,31 @@ const CourtCostingTable = ({ courtId }: Props) => {
                 )}
               </Button>
             ) : null}
+            <Checkbox
+              aria-label={`Pilih semua slot tanggal ${dayjs(getValue()).format('DD/MM/YYYY')}`}
+              disabled={bulk.isPending || row.original.slots.length === 0}
+              checked={
+                row.original.slots.every((slot) => selected.includes(slot.id))
+                  ? true
+                  : row.original.slots.some((slot) => selected.includes(slot.id))
+                    ? 'indeterminate'
+                    : false
+              }
+              onCheckedChange={(checked) => {
+                const ids = row.original.slots.map((slot) => slot.id);
+                setSelected((current) =>
+                  checked === true
+                    ? [...new Set([...current, ...ids])]
+                    : current.filter((id) => !ids.includes(id))
+                );
+              }}
+            />
             {dayjs(getValue()).format('DD/MM/YYYY')}
           </div>
         )
       })
     ],
-    [colHelper]
+    [colHelper, selected, bulk.isPending]
   );
 
   const { data, isPending } = useQuery(adminCourtCostingQueryOptionsById(courtId));
